@@ -546,6 +546,7 @@ body{background:
     <div id="sync-status"></div>
     <hr style="border:none;border-top:1px solid var(--border);margin:15px 0">
     <div class="m-row"><label>Anthropic API Key（AIレシピ・任意）</label><input type="password" id="cfg-ant" placeholder="sk-ant-..." autocomplete="off"></div>
+    <button class="m-btn p" id="kt-btn" style="width:100%;margin-top:12px" onclick="exportKaritasu()">📤 かりたすへ引き継ぐ</button>
     <div class="m-btns"><button class="m-btn p" onclick="saveSettings()">🚀 同期を開始</button><button class="m-btn s" onclick="closeSettings()">閉じる</button></div>
   </div>
 </div>
@@ -787,6 +788,18 @@ async function saveSettings(){
   if(res===true)showSync('✅ '+(cfg.binId?'同期完了！':'新規作成完了！ Bin ID: '+cfg.binId),true);
   else showSync('❌ エラー: '+(res==='timeout'?'タイムアウト':res),false);
   renderAll();
+}
+
+// ===== かりたすへの引き継ぎ =====
+// 記録だけをコピーする（APIキーは含めない）。コピーできない環境ではファイルに保存する
+async function exportKaritasu(){
+  const text=JSON.stringify({from:'daily-tasks',v:1,exportedAt:new Date().toISOString(),state:state});
+  const btn=document.getElementById('kt-btn');
+  try{await navigator.clipboard.writeText(text);btn.textContent='✅ コピーしました。かりたすで「貼り付ける」を押してください';}
+  catch(e){
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download='karitasu-hikitsugi.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),10000);btn.textContent='✅ ファイルに保存しました。かりたすで「ファイルから読む」を押してください';
+  }
 }
 
 function setPage(id){
